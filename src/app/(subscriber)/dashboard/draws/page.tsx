@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -16,16 +18,25 @@ import {
 } from "@/components/ui/table";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatMoney } from "@/lib/utils";
 
 export default async function MemberDrawsPage() {
   const user = await requireUser();
   const supabase = await createClient();
-  const { data: entries } = await supabase
-    .from("draw_entries")
-    .select("id, scores, eligibility_status, match_count, draws(name, period_end, status, official_numbers)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+  const [{ data: entries }, { data: openDraw }] = await Promise.all([
+    supabase
+      .from("draw_entries")
+      .select("id, scores, eligibility_status, match_count, draws(name, period_end, status, official_numbers)")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("draws")
+      .select("id, name, period_end, prize_pool_pence")
+      .eq("status", "draft")
+      .order("period_end", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -35,6 +46,43 @@ export default async function MemberDrawsPage() {
       <p className="mt-2 text-muted-foreground">
         Your frozen score snapshots and published match results.
       </p>
+      <Card className="mt-8">
+        <CardHeader className="flex-row items-start justify-between gap-4">
+          <div>
+            <CardTitle>Join current draw</CardTitle>
+            <CardDescription>
+              Demo Payment Flow - No real payment processing occurs.
+            </CardDescription>
+          </div>
+          <Button asChild>
+            <Link href="/dashboard/draws/join">Join Draw</Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {openDraw ? (
+            <div className="grid gap-3 rounded-2xl bg-muted p-4 text-sm sm:grid-cols-3">
+              <div>
+                <p className="text-muted-foreground">Draw</p>
+                <p className="font-semibold">{openDraw.name}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Period ends</p>
+                <p className="font-semibold">{formatDate(openDraw.period_end)}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground">Current prize pool</p>
+                <p className="font-semibold">
+                  {formatMoney(openDraw.prize_pool_pence)}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No draft draw is currently open for demo entries.
+            </p>
+          )}
+        </CardContent>
+      </Card>
       <Card className="mt-8">
         <CardHeader>
           <CardTitle>Entry history</CardTitle>
