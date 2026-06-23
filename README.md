@@ -106,14 +106,17 @@ tests/
 
 ## Screenshots
 
-> Replace these placeholders with current application screenshots before final portfolio sharing.
-
+<img width="1357" height="652" alt="image" src="https://github.com/user-attachments/assets/ce48800d-879c-4af8-98de-c817ed6728fd" />
 - Landing page screenshot
+  
+  <img width="1349" height="652" alt="image" src="https://github.com/user-attachments/assets/0d333586-c998-4988-8c18-5a939311c8af" />
 - User dashboard screenshot
+  
+  <img width="1366" height="652" alt="image" src="https://github.com/user-attachments/assets/f14272dc-0fd0-4f28-b900-a96a792fa03e" />
 - Score management screenshot
+  
+  <img width="1366" height="650" alt="image" src="https://github.com/user-attachments/assets/3dfb2bd0-a376-4395-befa-45f65371d8ec" />
 - Charity profile screenshot
-- Admin dashboard screenshot
-- Reports dashboard screenshot
 
 ## Installation
 
