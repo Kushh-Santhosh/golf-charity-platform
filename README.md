@@ -1,44 +1,180 @@
-# GoodRound
+# GoodRound — Golf Charity Platform
 
-GoodRound is a complete trainee-assignment MVP that combines Stableford score tracking, charity selection, monthly reward draws, winner verification, and administrative reporting.
+## Live Demo
 
-## Stack
+[View the deployed application](https://golf-charity-platform-ne0c7ojt9-kushalyforus-projects.vercel.app)
 
-- Next.js 15 App Router
-- TypeScript
-- Tailwind CSS and shadcn/ui-style source components
-- Supabase Auth, PostgreSQL, Row-Level Security, and Storage
-- Vercel deployment and monthly Cron
-- Vitest and Playwright
+## Project Overview
 
-No secret or service credential is committed. All database operations use Supabase.
+GoodRound is a full-stack golf score tracking platform that supports charitable giving and monthly draw participation. Users can register, verify their email, track Stableford scores, select a charity allocation, participate in monthly draws, and manage winnings. Admins can manage users, charities, draw lifecycle operations, winner verification, reports, and audit records.
 
-## Implemented product areas
+This project was built as a professional full-stack internship submission using a production-oriented Next.js, Supabase, and Vercel architecture.
 
-- Email/password authentication, verification callback, password recovery, and profile settings
-- Public charity directory, search, profiles, and events
-- Subscriber dashboard with draw readiness, scores, charity preference, entries, winnings, and claims
-- Transactional five-score rolling logic with one score per date
-- Monthly draw lifecycle: draft, frozen, simulated, executed, published, settled
-- Random, most-frequent, and least-frequent draw modes
-- Multiset score matching, tier pools, equal winner splits, and jackpot rollover
-- Private winner-proof upload and admin review
-- Admin users, charities, draws, winners, reports, and immutable audit log
-- Responsive public, subscriber, authentication, and admin UI
-- Supabase migrations, RLS policies, Storage policies, seed data, and database tests
-- Health and protected monthly-Cron API routes
+## Features
 
-## Local setup
+- User Registration
+- Email Verification
+- Authentication
+- Dashboard
+- Score Management
+- Charity Selection
+- Draw Participation
+- Winnings Tracking
+- Profile Management
+- Admin user, charity, draw, winner, report, and audit management
+- 5-score rolling logic with one score per date
+- Monthly draw simulation and official execution
+- Winner proof upload and admin verification
 
-### 1. Install
+## User Flow
 
-```bash
-npm install
+```text
+Register → Verify Email → Login → Add Scores → Select Charity → Participate in Draws → View Dashboard
 ```
 
-### 2. Configure environment
+## Technology Stack
 
-Copy `.env.example` to `.env.local` and provide:
+- Next.js 15 App Router
+- React 19
+- TypeScript
+- Tailwind CSS
+- shadcn/ui-style component primitives
+- Supabase Auth
+- Supabase PostgreSQL
+- Supabase Row-Level Security
+- Supabase Storage
+- Vercel Functions and Cron
+- Vitest
+- Playwright
+- pgTAP database tests
+
+## Architecture
+
+### System Architecture
+
+```mermaid
+flowchart LR
+  User["User / Admin"] --> Frontend["Next.js Frontend"]
+  Frontend --> Auth["Supabase Auth"]
+  Frontend --> API["Next.js API Routes / Server Actions"]
+  API --> Database["Supabase PostgreSQL + RLS"]
+  API --> Storage["Supabase Storage"]
+  VercelCron["Vercel Cron"] --> API
+```
+
+### User Flow
+
+```mermaid
+flowchart LR
+  Register["Register"] --> Verify["Verify Email"]
+  Verify --> Login["Login"]
+  Login --> Scores["Add Scores"]
+  Scores --> Charity["Select Charity"]
+  Charity --> Draws["Draw Participation"]
+  Draws --> Dashboard["View Dashboard"]
+```
+
+### Application Layers
+
+- Frontend: App Router pages, server components, responsive Tailwind UI, reusable shadcn-style primitives.
+- Backend: Next.js Server Actions and API routes for authenticated workflows, health checks, auth callback handling, and scheduled draw creation.
+- Database: Supabase PostgreSQL tables, views, functions, indexes, seed data, and pgTAP tests.
+- Authentication: Supabase email/password auth with email verification, password recovery, route protection, and admin role checks.
+- Storage: Private Supabase bucket for winner verification proof uploads.
+- Deployment: Vercel-hosted Next.js app with environment variables and monthly Cron configuration.
+
+## Project Structure
+
+```text
+src/
+  app/
+    (auth)/             login, signup, password recovery
+    (public)/           landing page, charities, draws, legal pages
+    (subscriber)/       user dashboard, scores, charity, winnings, settings
+    admin/              admin dashboard, reports, draws, winners, audit
+    api/                health check, auth callback, scheduled draw route
+  components/           shared UI and layout components
+  lib/                  auth helpers, Supabase clients, draw engine, validation
+supabase/
+  migrations/           schema, functions, RLS policies, storage policies
+  tests/                pgTAP database tests
+  seed.sql              sample plans, charities, events, and current draw
+tests/
+  e2e/                  Playwright smoke tests
+  draw-engine.test.ts   draw calculation unit tests
+```
+
+## Screenshots
+
+> Replace these placeholders with current application screenshots before final portfolio sharing.
+
+- Landing page screenshot
+- User dashboard screenshot
+- Score management screenshot
+- Charity profile screenshot
+- Admin dashboard screenshot
+- Reports dashboard screenshot
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Kushh-Santhosh/golf-charity-platform.git
+cd golf-charity-platform
+```
+
+### 2. Install dependencies
+
+```bash
+npm ci
+```
+
+### 3. Configure environment variables
+
+Copy `.env.example` to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the required values from your Supabase and deployment setup.
+
+### 4. Set up Supabase
+
+```bash
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push
+npx supabase db seed
+```
+
+In Supabase Authentication:
+
+- Set the Site URL to `NEXT_PUBLIC_SITE_URL`.
+- Add `http://localhost:3000/auth/callback` for local development.
+- Add `https://YOUR_DOMAIN/auth/callback` for production.
+- Keep email confirmation enabled.
+
+### 5. Create the first admin
+
+After signing up normally, run this in the Supabase SQL Editor using the user UUID:
+
+```sql
+insert into public.user_roles (user_id, role)
+values ('USER_UUID', 'admin')
+on conflict (user_id, role) do nothing;
+```
+
+### 6. Start the development server
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Environment Variables
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=
@@ -48,49 +184,15 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 CRON_SECRET=
 ```
 
-### 3. Create Supabase
+- `NEXT_PUBLIC_SUPABASE_URL`: public Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: public Supabase anonymous key.
+- `SUPABASE_SERVICE_ROLE_KEY`: server-only key for trusted admin operations.
+- `NEXT_PUBLIC_SITE_URL`: canonical app URL used for auth redirects and absolute links.
+- `CRON_SECRET`: server-only token used to protect scheduled maintenance endpoints.
 
-Create a new Supabase project, then use either the Supabase CLI or SQL Editor:
+Never commit `.env.local`, production secrets, passwords, or API keys.
 
-```bash
-npx supabase login
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
-npx supabase db seed
-```
-
-The migrations:
-
-1. Create all tables, views, enums, indexes, functions, and draw procedures.
-2. Enable RLS and install table and Storage policies.
-3. Create the private `winner-proofs` bucket.
-
-In Supabase Authentication:
-
-- Set Site URL to the deployed domain.
-- Add `http://localhost:3000/auth/callback` for local development.
-- Add `https://YOUR_DOMAIN/auth/callback` for production.
-- Keep email confirmation enabled.
-
-### 4. Create the first admin
-
-Sign up normally, then run this in Supabase SQL Editor using the user UUID:
-
-```sql
-insert into public.user_roles (user_id, role)
-values ('USER_UUID', 'admin')
-on conflict (user_id, role) do nothing;
-```
-
-### 5. Run
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-## Commands
+## Verification Commands
 
 ```bash
 npm run typecheck
@@ -98,119 +200,51 @@ npm run test
 npm run build
 npx playwright install chromium
 npm run test:e2e
-```
-
-Database tests require pgTAP in the local Supabase stack:
-
-```bash
 npx supabase test db
 ```
 
-## Draw operating procedure
+## Deployment
 
-1. A monthly draft is created by Vercel Cron or seeded manually.
-2. An administrator freezes entries after the cutoff.
-3. Only users with five valid scores are snapshotted.
-4. Administrators can run any number of non-binding simulations.
-5. Official execution acquires a PostgreSQL advisory transaction lock.
-6. Numbers, result matches, tier pools, and winners are committed atomically.
-7. An administrator separately publishes the result.
-8. Winners upload private proof and administrators approve or reject it.
-9. Approved payouts are manually marked paid with a reference.
+The app is designed for Vercel deployment.
 
-Production launch requires jurisdiction-specific legal approval for the paid-entry and draw model.
+1. Import `Kushh-Santhosh/golf-charity-platform` into Vercel.
+2. Select the Next.js framework preset.
+3. Keep the repository root as the project root.
+4. Add all variables from `.env.example` in Vercel Project Settings.
+5. Set `NEXT_PUBLIC_SITE_URL` to the deployed URL.
+6. Deploy.
+7. Add the deployed callback URL in Supabase Authentication.
+8. Verify `/api/health`.
+9. Confirm Vercel Cron is configured for `/api/cron/create-monthly-draw`.
 
-## Repository structure
+`vercel.json` schedules monthly draw draft creation at 06:00 UTC on the first day of each month.
 
-```text
-src/
-  app/
-    (auth)/             authentication and password recovery
-    (public)/           landing, charities, draws, legal
-    (subscriber)/       member dashboard and workflows
-    admin/              administration and reports
-    api/                health, auth callback, cron
-  components/
-    ui/                 reusable shadcn-style primitives
-  lib/
-    supabase/           browser, server, and service-role clients
-    auth.ts             server authorization
-    draw-engine.ts      tested domain calculations
-supabase/
-  migrations/           schema, functions, RLS, Storage
-  tests/                pgTAP database checks
-  seed.sql              plans, charities, events, current draw
-tests/
-  e2e/                  Playwright smoke tests
-  draw-engine.test.ts   unit tests
-```
+## Future Improvements
 
-## Vercel deployment
+- Add Stripe Checkout and webhook-backed subscription billing.
+- Add richer email notifications for draw results and winner verification.
+- Add admin-exportable CSV reports.
+- Add production observability through Vercel Analytics or another monitoring tool.
+- Add screenshot assets and a short demo video for portfolio presentation.
+- Complete jurisdiction-specific legal review before operating any paid-entry draw in production.
 
-1. Import `Kushh-Santhosh/golf-charity-platform` into a new Vercel account/project.
-2. Select Next.js and keep the repository root as the project root.
-3. Add every variable from `.env.example` in Preview and Production.
-4. Set `NEXT_PUBLIC_SITE_URL` to the production URL.
-5. Deploy.
-6. Add the production callback URL in Supabase Authentication.
-7. Confirm `/api/health` returns `status: "ok"`.
-8. Confirm the Cron appears under Vercel project settings.
-
-`vercel.json` creates the monthly draw draft at 06:00 UTC on the first day of each month. Vercel calls Cron endpoints with the configured `CRON_SECRET`.
-
-## Git workflows
-
-Clone:
-
-```bash
-git clone https://github.com/Kushh-Santhosh/golf-charity-platform.git
-cd golf-charity-platform
-```
-
-Connect an existing local checkout:
-
-```bash
-git init
-git branch -M main
-git remote add origin https://github.com/Kushh-Santhosh/golf-charity-platform.git
-git fetch origin
-```
-
-Commit and push:
+## GitHub Commands
 
 ```bash
 git status
 git add .
-git commit -m "feat: complete GoodRound MVP"
+git commit -m "docs: improve recruiter-facing presentation"
+git push origin main
+```
+
+If the remote is missing:
+
+```bash
+git remote add origin https://github.com/Kushh-Santhosh/golf-charity-platform.git
+git branch -M main
 git push -u origin main
 ```
 
-Pull updates:
+## Author
 
-```bash
-git pull --rebase origin main
-```
-
-If `origin` already exists:
-
-```bash
-git remote set-url origin https://github.com/Kushh-Santhosh/golf-charity-platform.git
-```
-
-## Acceptance checklist
-
-- [ ] Sign up, verify email, sign in, sign out, and reset password
-- [ ] Set profile country/timezone and choose a charity at 10–100%
-- [ ] Add five scores, reject invalid values, update a duplicate date, and add a sixth score
-- [ ] Confirm only the latest five dated scores remain
-- [ ] Freeze a draw and confirm score snapshots remain unchanged after score edits
-- [ ] Run simulations in all three modes without changing official state
-- [ ] Execute the official draw once and reject a second execution
-- [ ] Confirm 3/4/5-match prize calculations and equal winner splitting
-- [ ] Publish results and view them publicly and in the subscriber dashboard
-- [ ] Upload winner proof and approve/reject it as admin
-- [ ] Mark approved payout paid with a reference
-- [ ] Confirm non-admins cannot access `/admin`
-- [ ] Confirm users cannot read another user’s scores, entries, winnings, claims, or proof
-- [ ] Test desktop and mobile layouts
-- [ ] Verify `/api/health`, Vercel Cron, Supabase logs, and audit records
+Kushal Santhosh P

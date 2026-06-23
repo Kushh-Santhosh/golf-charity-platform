@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export async function POST(request: Request) {
+async function createMonthlyDraw(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!process.env.CRON_SECRET || authorization !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,3 +36,6 @@ export async function POST(request: Request) {
     ? NextResponse.json({ error: error.message }, { status: 500 })
     : NextResponse.json({ draw: data, created: Boolean(data) });
 }
+
+export const GET = createMonthlyDraw;
+export const POST = createMonthlyDraw;

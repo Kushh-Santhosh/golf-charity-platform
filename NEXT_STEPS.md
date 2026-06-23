@@ -59,12 +59,17 @@ npm run test:e2e
 
 Follow `DEPLOYMENT.md` to import the GitHub repository into a new Vercel account/project and configure the environment.
 
+### 6. Verify scheduled Cron invocation
+
+`vercel.json` schedules `/api/cron/create-monthly-draw`, and the route supports Vercel Cron `GET` requests plus authorized `POST` requests for manual testing. After deployment, confirm successful execution in Vercel Cron logs.
+
 ## Known issues and required fixes
 
 - No real Supabase project was available in this session, so authenticated database flows could not be exercised end-to-end.
 - Browser QA with live charity data and authenticated member/admin sessions remains to be run after credentials are configured.
 - The repository was developed inside OneDrive. Local npm extraction repeatedly stalled there; a clean copy under the Windows local temp directory installed correctly. This is an environment issue, not a source-code failure.
 - The production build reached final trace collection but the automation command exceeded its execution window. Run `npm run build` once more in a non-OneDrive directory to capture the final exit code.
+- Vercel Cron is configured, but production execution still needs to be verified in Vercel logs after deployment.
 - Stripe was part of the longer-term approved architecture but was not included in the user’s supplied environment contract for this MVP. Subscription tables and access-ready data structures exist; live Stripe Checkout/webhooks require Stripe keys and a separate implementation milestone.
 - Production draw operation requires jurisdiction-specific legal review.
 
@@ -72,6 +77,7 @@ Follow `DEPLOYMENT.md` to import the GitHub repository into a new Vercel account
 
 - Supabase: not created or linked
 - Vercel: not created or deployed
+- Vercel Cron: configured in `vercel.json`; production execution not yet verified
 - Production domain: not configured
 - GitHub remote: configured during handoff if local authentication permits
 
