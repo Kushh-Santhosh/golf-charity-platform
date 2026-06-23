@@ -1,4 +1,4 @@
-import { CalendarDays, CircleDollarSign, Heart, Users } from "lucide-react";
+import { BarChart3, Heart, ListChecks, Users } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,72 +21,51 @@ import { formatDate, formatMoney } from "@/lib/utils";
 
 export default async function AdminOverviewPage() {
   const admin = createAdminClient();
-  const [
-    profiles,
-    currentDraw,
-    contributionTotal,
-    winnerQueue,
-    recentDraws,
-  ] = await Promise.all([
+  const [profiles, scores, charities, drawEntries, recentDraws] = await Promise.all([
     admin.from("profiles").select("id", { count: "exact", head: true }),
-    admin
-      .from("draws")
-      .select("*")
-      .neq("status", "settled")
-      .order("period_start", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    admin.from("charity_contribution_totals").select("total_pence"),
-    admin
-      .from("winner_claims")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "pending"),
+    admin.from("golf_scores").select("id", { count: "exact", head: true }),
+    admin.from("charities").select("id", { count: "exact", head: true }),
+    admin.from("draw_entries").select("id", { count: "exact", head: true }),
     admin
       .from("draws")
       .select("id, name, status, prize_pool_pence, period_end")
       .order("period_end", { ascending: false })
       .limit(6),
   ]);
-  const contributed = (contributionTotal.data ?? []).reduce(
-    (sum, row) => sum + row.total_pence,
-    0,
-  );
-  const draw = currentDraw.data;
-
   return (
     <div className="mx-auto max-w-7xl">
       <div>
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
-          Operations overview
+          Admin dashboard
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Draw readiness, impact, and verification at a glance.
+          Platform activity and draw participation at a glance.
         </p>
       </div>
       <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total users"
+          title="Total Users"
           value={String(profiles.count ?? 0)}
           description="Registered platform accounts"
           icon={Users}
         />
         <StatCard
-          title="Current prize pool"
-          value={formatMoney(draw?.prize_pool_pence ?? 0)}
-          description={draw?.name ?? "No active draw"}
-          icon={CircleDollarSign}
+          title="Total Scores"
+          value={String(scores.count ?? 0)}
+          description="Golf scores submitted"
+          icon={BarChart3}
         />
         <StatCard
-          title="Charity contributions"
-          value={formatMoney(contributed)}
-          description="Recorded across all periods"
+          title="Total Charities"
+          value={String(charities.count ?? 0)}
+          description="Charity directory records"
           icon={Heart}
         />
         <StatCard
-          title="Claims awaiting review"
-          value={String(winnerQueue.count ?? 0)}
-          description="Winner evidence queue"
-          icon={CalendarDays}
+          title="Total Draw Entries"
+          value={String(drawEntries.count ?? 0)}
+          description="Frozen draw snapshots"
+          icon={ListChecks}
         />
       </div>
       <Card className="mt-6">

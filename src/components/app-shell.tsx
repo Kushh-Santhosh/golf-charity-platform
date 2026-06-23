@@ -6,6 +6,7 @@ import {
   FileCheck2,
   Gauge,
   Heart,
+  ListChecks,
   LogOut,
   Menu,
   Settings,
@@ -31,7 +32,9 @@ const subscriberLinks = [
 const adminLinks = [
   { href: "/admin", label: "Overview", icon: Gauge },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/scores", label: "Scores", icon: BarChart3 },
   { href: "/admin/charities", label: "Charities", icon: Heart },
+  { href: "/admin/draw-entries", label: "Draw entries", icon: ListChecks },
   { href: "/admin/draws", label: "Draws", icon: CalendarDays },
   { href: "/admin/winners", label: "Winners", icon: FileCheck2 },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
