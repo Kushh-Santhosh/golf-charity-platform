@@ -21,7 +21,7 @@ export default async function PublicDrawsPage() {
   const supabase = await createClient();
   const { data: draws } = await supabase
     .from("draws")
-    .select("id, name, period_end, official_numbers, prize_pool_pence, status")
+    .select("id, name, period_end, official_numbers, prize_pool_pence, status, algorithm_version")
     .eq("status", "published")
     .order("period_end", { ascending: false });
 
@@ -54,7 +54,12 @@ export default async function PublicDrawsPage() {
             <TableBody>
               {(draws ?? []).map((draw) => (
                 <TableRow key={draw.id}>
-                  <TableCell className="font-semibold">{draw.name}</TableCell>
+                  <TableCell className="font-semibold">
+                    {draw.name}
+                    {draw.algorithm_version?.startsWith("demo-") ? (
+                      <Badge className="ml-2" variant="secondary">Demo</Badge>
+                    ) : null}
+                  </TableCell>
                   <TableCell>{formatDate(draw.period_end)}</TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import {
   executeDraw,
   freezeDrawEntries,
   publishDraw,
+  runDemoDraw,
   simulateDraw,
 } from "@/app/admin/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -32,7 +33,7 @@ import { formatDate, formatMoney } from "@/lib/utils";
 export default async function AdminDrawsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ demo?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const admin = createAdminClient();
@@ -53,6 +54,12 @@ export default async function AdminDrawsPage({
       {params.error ? (
         <Alert className="mt-6 border-red-200 bg-red-50 text-red-900">
           {decodeURIComponent(params.error)}
+        </Alert>
+      ) : null}
+      {params.demo === "published" ? (
+        <Alert className="mt-6 border-emerald-200 bg-emerald-50 text-emerald-900">
+          Demo draw completed and published. The winner can now see the result in
+          Winnings.
         </Alert>
       ) : null}
 
@@ -83,7 +90,25 @@ export default async function AdminDrawsPage({
                   <dd className="mt-1 font-semibold">{current.mode}</dd>
                 </div>
               </dl>
+              {["draft", "entries_frozen", "simulated"].includes(current.status) ? (
+                <Alert className="mt-6 border-amber-200 bg-amber-50 text-amber-950">
+                  <strong>Demo draw execution</strong>
+                  <span className="mt-1 block">
+                    Run demo draw freezes eligible score snapshots, randomly
+                    selects one entry, creates its winnings record, and publishes
+                    the result in one step. No external draw service is used.
+                  </span>
+                </Alert>
+              ) : null}
               <div className="mt-8 flex flex-wrap gap-3">
+                {["draft", "entries_frozen", "simulated"].includes(current.status) ? (
+                  <form action={runDemoDraw}>
+                    <input type="hidden" name="drawId" value={current.id} />
+                    <SubmitButton pendingLabel="Running demo draw...">
+                      Run demo draw
+                    </SubmitButton>
+                  </form>
+                ) : null}
                 {current.status === "draft" ? (
                   <form action={freezeDrawEntries}>
                     <input type="hidden" name="drawId" value={current.id} />

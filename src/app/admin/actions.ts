@@ -66,6 +66,29 @@ export async function publishDraw(formData: FormData) {
   revalidatePath("/draws");
 }
 
+export async function runDemoDraw(formData: FormData) {
+  const user = await requireAdmin();
+  const drawId = String(formData.get("drawId") ?? "");
+  if (!drawId) redirect("/admin/draws?error=missing-draw");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("run_demo_draw", {
+    p_draw_id: drawId,
+    p_actor_id: user.id,
+  });
+
+  if (error) redirect(`/admin/draws?error=${encodeURIComponent(error.message)}`);
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/draws");
+  revalidatePath("/admin/winners");
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/draws");
+  revalidatePath("/dashboard/winnings");
+  revalidatePath("/draws");
+  redirect("/admin/draws?demo=published");
+}
+
 export async function reviewClaim(formData: FormData) {
   const user = await requireAdmin();
   const claimId = String(formData.get("claimId") ?? "");

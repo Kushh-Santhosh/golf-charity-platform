@@ -34,7 +34,7 @@ export default async function WinningsPage({
   const supabase = await createClient();
   const { data: winners } = await supabase
     .from("winners")
-    .select("id, tier, prize_pence, verification_status, payout_status, draws(name), winner_claims(status)")
+    .select("id, tier, prize_pence, verification_status, payout_status, draws(name, algorithm_version), winner_claims(status)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -55,14 +55,22 @@ export default async function WinningsPage({
 
       <div className="mt-8 flex flex-col gap-6">
         {(winners ?? []).map((winner) => {
-          const draw = winner.draws as unknown as { name: string } | null;
+          const draw = winner.draws as unknown as {
+            algorithm_version: string;
+            name: string;
+          } | null;
           const claims = winner.winner_claims as unknown as { status: string }[];
           const hasClaim = claims?.length > 0;
           return (
             <Card key={winner.id}>
               <CardHeader className="flex-row items-start justify-between">
                 <div>
-                  <CardDescription>{draw?.name}</CardDescription>
+                  <CardDescription>
+                    {draw?.name}
+                    {draw?.algorithm_version?.startsWith("demo-")
+                      ? " - Demo draw"
+                      : ""}
+                  </CardDescription>
                   <CardTitle className="mt-2 text-3xl">
                     {formatMoney(winner.prize_pence)}
                   </CardTitle>
@@ -84,11 +92,16 @@ export default async function WinningsPage({
                     <TableRow>
                       <TableCell>{winner.tier}-match</TableCell>
                       <TableCell>{winner.verification_status}</TableCell>
-                      <TableCell>{claims?.[0]?.status ?? "Not submitted"}</TableCell>
+                      <TableCell>
+                        {winner.verification_status === "not_required"
+                          ? "Not required"
+                          : claims?.[0]?.status ?? "Not submitted"}
+                      </TableCell>
                     </TableRow>
                   </TableBody>
                 </Table>
-                {!hasClaim && winner.verification_status !== "approved" ? (
+                {!hasClaim &&
+                !["approved", "not_required"].includes(winner.verification_status) ? (
                   <form
                     action={submitWinnerClaim}
                     className="mt-6 grid gap-5 rounded-2xl bg-muted p-5"
